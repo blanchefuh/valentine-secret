@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Valentine's Secret</title>
+    <!-- Readable Romantic Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Great+Vibes&family=MedievalSharp&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-env: #ff85a2;
+            --pink-flap: #ff99b2;
+            --pink-dark: #f06292;
+            --parchment: #f4ecd8;
+            --wood: #4e342e;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #fff0f3;
+            overflow: hidden;
+            font-family: 'Lora', serif;
+        }
+
+        .wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            perspective: 1200px;
+        }
+
+        /* --- ENVELOPE --- */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--pink-env);
+            border-radius: 0 0 5px 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--pink-flap);
+            clip-path: polygon(0 0, 100% 0, 50% 50%);
+            z-index: 40;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+        }
+
+        .envelope::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 100%; height: 100%;
+            background-color: var(--pink-env);
+            clip-path: polygon(0 40%, 50% 100%, 100% 40%, 100% 100%, 0 100%);
+            z-index: 50;
+        }
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 100%; height: 100%;
+            background-color: var(--pink-dark);
+            clip-path: polygon(0 0, 40% 50%, 0 100%, 100% 100%, 60% 50%, 100% 0);
+            z-index: 30;
+        }
+
+        /* --- THE SCROLL --- */
+        .scroll-container {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 380px;
+            transform: translate(-50%, -50%) scale(0.2);
+            z-index: 20;
+            opacity: 0;
+            visibility: hidden;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s;
+            pointer-events: none;
+        }
+
+        .roller {
+            width: 100%;
+            height: 22px;
+            background: linear-gradient(to right, #2d1b18, #5d4037, #2d1b18);
+            border-radius: 10px;
+            z-index: 100;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .parchment {
+            width: 90%;
+            margin: 0 auto;
+            height: 0; /* Mechanical start */
+            background-color: var(--parchment);
+            background-image: url('https://www.transparenttextures.com/patterns/old-paper.png');
+            overflow: hidden;
+            transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- LETTER CONTENT --- */
+        .letter-body {
+            padding: 40px 35px;
+            text-align: left; /* Not centralized */
+            color: #2c1e1a;
+            opacity: 0;
+            transition: opacity 0.5s;
+            font-size: 1.0rem;
+            line-height: 1.6;
+            font-style: italic; /* Romantic request */
+        }
+
+        .salutation {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .closing {
+            margin-top: 30px;
+            display: block;
+        }
+
+        .signature {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            font-style: normal;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* --- ANIMATION TRIGGERS --- */
+        .wrapper.open-flap .flap {
+            transform: rotateX(180deg);
+            z-index: 5;
+        }
+
+        .wrapper.scroll-out .scroll-container {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .wrapper.unrolled .parchment {
+            height: 520px; 
+        }
+
+        .wrapper.unrolled .letter-body {
+            opacity: 1;
+            transition-delay: 0.6s;
+        }
+
+        .heart-seal {
+            position: absolute;
+            top: 45%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 32px; height: 32px;
+            background-color: #be1e2d;
+            clip-path: path('M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z');
+            z-index: 60;
+            transition: opacity 0.3s;
+        }
+        .wrapper.open-flap .heart-seal { opacity: 0; }
+
+        .hint {
+            position: absolute;
+            bottom: -50px; width: 100%;
+            text-align: center;
+            color: var(--pink-dark);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper" id="mainWrapper">
+        <!-- Envelope -->
+        <div class="envelope" id="envelope">
+            <div class="heart-seal"></div>
+            <div class="flap"></div>
+        </div>
+
+        <!-- Scroll -->
+        <div class="scroll-container" id="scrollContainer">
+            <div class="roller"></div>
+            <div class="parchment">
+                <div class="letter-body">
+                    <span class="salutation">Dearest Missy,</span>
+                    
+                    <p>Through every twist, turn, laugh, and mishap, I wouldn’t change a thing, because it still led me to you.</p>
+                    
+                    <p>This is my proper invitation to our Post‑Valentine’s Date on 
+                    <strong>Feb 16–17, 2026</strong> in <strong>Tagum City</strong>.</p>
+                    
+                    <p>Dress however you like, you’ll always look amazing to me. I love you!</p>
+                    
+                    <div class="closing">
+                        Always,<br>
+                        <span class="signature">Pat</span>
+                    </div>
+
+                    <p style="font-size: 0.7rem; margin-top: 40px; font-style: normal; opacity: 0.5; text-align: center;">(Click letter to close)</p>
+                </div>
+            </div>
+            <div class="roller"></div>
+        </div>
+
+        <div class="hint" id="hint">Click to Open</div>
+    </div>
+
+    <script>
+        const wrapper = document.getElementById('mainWrapper');
+        const envelope = document.getElementById('envelope');
+        const scroll = document.getElementById('scrollContainer');
+        const hint = document.getElementById('hint');
+
+        let isAnimating = false;
+
+        // Sequence: Open Flap -> Slide to Center -> Unroll Parchment
+        envelope.addEventListener('click', () => {
+            if (isAnimating || wrapper.classList.contains('unrolled')) return;
+            isAnimating = true;
+
+            wrapper.classList.add('open-flap');
+            hint.style.opacity = "0";
+
+            setTimeout(() => {
+                wrapper.classList.add('scroll-out');
+            }, 400);
+
+            setTimeout(() => {
+                wrapper.classList.add('unrolled');
+                isAnimating = false;
+            }, 1000);
+        });
+
+        // Sequence: Roll Up Parchment -> Slide back to Env -> Close Flap
+        scroll.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // 1. Roll up (Parchment height to 0)
+            wrapper.classList.remove('unrolled');
+
+            // 2. Once rolled, slide back to envelope position
+            setTimeout(() => {
+                wrapper.classList.remove('scroll-out');
+            }, 800);
+
+            // 3. Once inside, close the pink flap
+            setTimeout(() => {
+                wrapper.classList.remove('open-flap');
+                
+                setTimeout(() => {
+                    isAnimating = false;
+                    hint.style.opacity = "1";
+                }, 600);
+            }, 1400); 
+        });
+    </script>
+</body>
+</html>
